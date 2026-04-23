@@ -76,11 +76,14 @@ fun DoctorImage(
 fun ServiceCard(item: ServiceItem, modifier: Modifier = Modifier) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (isPressed) 0.97f else 1f, label = "service_scale")
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.97f else 1f,
+        label = "service_scale"
+    )
 
     Card(
         modifier = modifier
-            .height(104.dp)
+            .height(100.dp)
             .scale(scale),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = PrimaryBlue),
@@ -91,31 +94,28 @@ fun ServiceCard(item: ServiceItem, modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .clickable(
                     interactionSource = interactionSource,
+                    indication = null,
                     onClick = { }
                 )
-                .padding(top = 2.dp, bottom = 4.dp, start = 8.dp, end = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(top = 8.dp, bottom = 6.dp, start = 8.dp, end = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top
         ) {
-            Box(
-                modifier = Modifier
-                    .height(34.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(item.iconRes),
-                    contentDescription = item.title,
-                    modifier = Modifier.size(62.dp),
-                    colorFilter = ColorFilter.tint(CardBackground)
-                )
-            }
-            Spacer(modifier = Modifier.height(0.dp))
+            Image(
+                painter = painterResource(item.iconRes),
+                contentDescription = item.title,
+                modifier = Modifier.size(42.dp),
+                colorFilter = ColorFilter.tint(CardBackground)
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             Text(
                 text = item.title,
                 color = CardBackground,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp,
                 textAlign = TextAlign.Center,
-                lineHeight = 15.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -144,6 +144,7 @@ fun DoctorCard(
             .scale(scale)
             .clickable(
                 interactionSource = interactionSource,
+                indication = null,
                 onClick = onClick
             ),
         shape = RoundedCornerShape(24.dp),
@@ -258,6 +259,7 @@ fun StatCard(
             .scale(scale)
             .clickable(
                 interactionSource = interactionSource,
+                indication = null,
                 onClick = onClick
             ),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -347,6 +349,7 @@ fun DateChip(
             .scale(scale)
             .clickable(
                 interactionSource = interactionSource,
+                indication = null,
                 onClick = onClick
             ),
         shape = RoundedCornerShape(14.dp),
@@ -414,6 +417,7 @@ fun TimeChip(
             .border(1.dp, borderColor, RoundedCornerShape(16.dp))
             .clickable(
                 interactionSource = interactionSource,
+                indication = null,
                 onClick = onClick
             )
             .padding(horizontal = 4.dp, vertical = 10.dp),
