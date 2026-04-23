@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -80,6 +81,11 @@ fun MediBookApp(modifier: Modifier = Modifier) {
     var selectedFilter by rememberSaveable { mutableStateOf(MockData.FilterAll) }
     var showFilterSheet by rememberSaveable { mutableStateOf(false) }
     var favoriteDoctorIds by rememberSaveable { mutableStateOf(setOf<String>()) }
+    var selectedBookDateIndex by rememberSaveable { mutableStateOf(2) }
+    var selectedBookTimeIndex by rememberSaveable { mutableStateOf(0) }
+
+    val selectedBookDate = MockData.bookDates[selectedBookDateIndex]
+    val selectedBookTime = MockData.timeSlots[selectedBookTimeIndex]
     fun matchesSearch(doctor: Doctor): Boolean {
         if (searchQuery.isBlank()) return true
         val normalizedQuery = searchQuery.trim().lowercase()
@@ -174,7 +180,9 @@ fun MediBookApp(modifier: Modifier = Modifier) {
             }
             composable(AppDestinations.Calendar) {
                 CalendarScreen(
-                    doctor = selectedDoctor
+                    doctor = selectedDoctor,
+                    appointmentDate = "${selectedBookDate.dayName}, ${selectedBookDate.dayNumber}",
+                    appointmentTime = selectedBookTime
                 )
             }
             composable(AppDestinations.Profile) {
@@ -194,6 +202,11 @@ fun MediBookApp(modifier: Modifier = Modifier) {
             composable(AppDestinations.Book) {
                 BookScreen(
                     doctor = selectedDoctor,
+                    selectedDateIndex = selectedBookDateIndex,
+                    selectedTimeIndex = selectedBookTimeIndex,
+                    onDateSelected = { selectedBookDateIndex = it },
+                    onTimeSelected = { selectedBookTimeIndex = it },
+                    onBackClick = { navController.popBackStack() },
                     onConfirm = {
                         scope.launch {
                             snackbarHostState.showSnackbar("Appointment confirmed")
@@ -289,7 +302,11 @@ private fun EmptyFavoriteScreen() {
 }
 
 @Composable
-private fun CalendarScreen(doctor: Doctor) {
+private fun CalendarScreen(
+    doctor: Doctor,
+    appointmentDate: String,
+    appointmentTime: String
+) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -315,20 +332,8 @@ private fun CalendarScreen(doctor: Doctor) {
         item {
             InfoCard(
                 title = "Next Appointment",
-                subtitle = "${doctor.name} • 9:00 AM",
-                trailing = "Tue, 5 May"
-            )
-        }
-        items(
-            listOf(
-                "Wed, 6 May" to "Consultation with Dr. Hamza Tariq",
-                "Thu, 7 May" to "Medical reports review",
-                "Fri, 8 May" to "Cardiology follow-up"
-            )
-        ) { entry ->
-            InfoCard(
-                title = entry.first,
-                subtitle = entry.second
+                subtitle = "${doctor.name} • $appointmentTime",
+                trailing = appointmentDate
             )
         }
     }
@@ -361,7 +366,9 @@ private fun ProfileScreen() {
                         contentDescription = null,
                         modifier = Modifier
                             .size(92.dp)
-                            .clip(CircleShape)
+                            .clip(CircleShape),
+                        contentScale = ContentScale.Crop,
+                        alignment = Alignment.TopCenter
                     )
                     Spacer(modifier = Modifier.height(14.dp))
                     Text(
@@ -389,8 +396,7 @@ private fun ProfileScreen() {
             listOf(
                 "My Appointments" to "Review your booked visits and schedule changes.",
                 "Notifications" to "Manage reminders and doctor updates.",
-                "Settings" to "Adjust theme, privacy and app preferences.",
-                "Help" to "Get support and quick answers."
+                "Settings" to "Adjust theme, privacy and app preferences."
             )
         ) { entry ->
             InfoCard(
