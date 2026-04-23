@@ -80,7 +80,7 @@ fun ServiceCard(item: ServiceItem, modifier: Modifier = Modifier) {
 
     Card(
         modifier = modifier
-            .height(132.dp)
+            .height(120.dp)
             .scale(scale),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = PrimaryBlue),
@@ -93,12 +93,12 @@ fun ServiceCard(item: ServiceItem, modifier: Modifier = Modifier) {
                     interactionSource = interactionSource,
                     onClick = { }
                 )
-                .padding(top = 8.dp, bottom = 10.dp, start = 8.dp, end = 8.dp),
+                .padding(top = 6.dp, bottom = 8.dp, start = 8.dp, end = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
                 modifier = Modifier
-                    .height(46.dp),
+                    .height(44.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
@@ -108,7 +108,7 @@ fun ServiceCard(item: ServiceItem, modifier: Modifier = Modifier) {
                     colorFilter = ColorFilter.tint(CardBackground)
                 )
             }
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(3.dp))
             Text(
                 text = item.title,
                 color = CardBackground,
@@ -116,8 +116,7 @@ fun ServiceCard(item: ServiceItem, modifier: Modifier = Modifier) {
                 fontSize = 13.sp,
                 textAlign = TextAlign.Center,
                 lineHeight = 15.sp,
-                minLines = 2,
-                maxLines = 2
+                maxLines = 1
             )
         }
     }

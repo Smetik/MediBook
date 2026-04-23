@@ -66,6 +66,12 @@ import com.example.medibook.ui.theme.TextPrimary
 import com.example.medibook.ui.theme.TextSecondary
 import kotlinx.coroutines.launch
 
+private data class ConfirmedAppointment(
+    val doctor: Doctor,
+    val dateLabel: String,
+    val timeLabel: String
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MediBookApp(modifier: Modifier = Modifier) {
@@ -83,6 +89,7 @@ fun MediBookApp(modifier: Modifier = Modifier) {
     var favoriteDoctorIds by rememberSaveable { mutableStateOf(setOf<String>()) }
     var selectedBookDateIndex by rememberSaveable { mutableStateOf(2) }
     var selectedBookTimeIndex by rememberSaveable { mutableStateOf(0) }
+    var bookedAppointment by remember { mutableStateOf<ConfirmedAppointment?>(null) }
 
     val selectedBookDate = MockData.bookDates[selectedBookDateIndex]
     val selectedBookTime = MockData.timeSlots[selectedBookTimeIndex]
@@ -180,9 +187,7 @@ fun MediBookApp(modifier: Modifier = Modifier) {
             }
             composable(AppDestinations.Calendar) {
                 CalendarScreen(
-                    doctor = selectedDoctor,
-                    appointmentDate = "${selectedBookDate.dayName}, ${selectedBookDate.dayNumber}",
-                    appointmentTime = selectedBookTime
+                    appointment = bookedAppointment
                 )
             }
             composable(AppDestinations.Profile) {
@@ -208,6 +213,11 @@ fun MediBookApp(modifier: Modifier = Modifier) {
                     onTimeSelected = { selectedBookTimeIndex = it },
                     onBackClick = { navController.popBackStack() },
                     onConfirm = {
+                        bookedAppointment = ConfirmedAppointment(
+                            doctor = selectedDoctor,
+                            dateLabel = "${selectedBookDate.dayName}, ${selectedBookDate.dayNumber}",
+                            timeLabel = selectedBookTime
+                        )
                         scope.launch {
                             snackbarHostState.showSnackbar("Appointment confirmed")
                         }
@@ -303,9 +313,7 @@ private fun EmptyFavoriteScreen() {
 
 @Composable
 private fun CalendarScreen(
-    doctor: Doctor,
-    appointmentDate: String,
-    appointmentTime: String
+    appointment: ConfirmedAppointment?
 ) {
     LazyColumn(
         modifier = Modifier
@@ -329,12 +337,21 @@ private fun CalendarScreen(
                 fontSize = 15.sp
             )
         }
-        item {
-            InfoCard(
-                title = "Next Appointment",
-                subtitle = "${doctor.name} • $appointmentTime",
-                trailing = appointmentDate
-            )
+        if (appointment == null) {
+            item {
+                InfoCard(
+                    title = "No appointments yet",
+                    subtitle = "Choose a doctor and confirm a booking to see it here."
+                )
+            }
+        } else {
+            item {
+                InfoCard(
+                    title = "Next Appointment",
+                    subtitle = "${appointment.doctor.name} • ${appointment.timeLabel}",
+                    trailing = appointment.dateLabel
+                )
+            }
         }
     }
 }
